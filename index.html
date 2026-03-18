@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ruta México — Paseos Guiados por la República</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --tierra:   #C8622A;
+      --oro:      #E8A830;
+      --noche:    #0F0D0A;
+      --carbon:   #1A1714;
+      --humo:     #2C2820;
+      --arena:    #F5EDD8;
+      --crema:    #FDF8F0;
+      --blanco:   #FFFFFF;
+      --texto-claro: rgba(245,237,216,0.75);
+      --accent2:  #4A8C6F;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--noche);
+      color: var(--arena);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR PERSONALIZADO ── */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--oro);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--oro);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.15s ease;
+      opacity: 0.6;
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 5%;
+      transition: all 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(15,13,10,0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(232,168,48,0.15);
+      padding: 1rem 5%;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 900;
+      color: var(--arena); text-decoration: none;
+      letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .nav-logo .dot { color: var(--oro); }
+    .nav-logo span { color: var(--tierra); font-style: italic; }
+
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--texto-claro);
+      font-size: 0.85rem; font-weight: 500; letter-spacing: 0.06em;
+      text-transform: uppercase; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--oro); }
+
+    .btn-nav {
+      background: var(--tierra); color: var(--blanco);
+      padding: 0.6rem 1.5rem; border-radius: 4px;
+      font-size: 0.82rem; font-weight: 600; text-decoration: none;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .btn-nav:hover { background: var(--oro); color: var(--noche); }
+
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 26px; height: 2px; background: var(--arena); border-radius: 2px; transition: 0.3s; }
+
+    /* ── HERO ── */
+    #inicio {
+      min-height: 100vh;
+      position: relative;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 5% 6rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 70% 30%, rgba(200,98,42,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse at 20% 80%, rgba(74,140,111,0.15) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(15,13,10,0.3) 0%, rgba(15,13,10,0.85) 70%, var(--noche) 100%);
+      z-index: 1;
+    }
+
+    /* Patrón geométrico tipo huichol */
+    .hero-pattern {
+      position: absolute; inset: 0; z-index: 0;
+      opacity: 0.06;
+      background-image:
+        repeating-linear-gradient(45deg, var(--oro) 0, var(--oro) 1px, transparent 0, transparent 50%),
+        repeating-linear-gradient(-45deg, var(--tierra) 0, var(--tierra) 1px, transparent 0, transparent 50%);
+      background-size: 30px 30px;
+    }
+
+    .hero-visual {
+      position: absolute; inset: 0; z-index: 0;
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 3px; opacity: 0.35;
+    }
+    .hero-panel {
+      height: 100%;
+      position: relative; overflow: hidden;
+    }
+    .hero-panel-inner {
+      width: 100%; height: 100%;
+      transition: transform 8s ease-in-out;
+    }
+    .p1 { background: linear-gradient(180deg, #2D5016 0%, #4A8C6F 40%, #C8622A 100%); }
+    .p2 { background: linear-gradient(180deg, #1A3A5C 0%, #0F4A6E 40%, #E8A830 100%); }
+    .p3 { background: linear-gradient(180deg, #3D1A0A 0%, #8B3A1C 40%, #C8622A 100%); }
+
+    /* Elementos decorativos flotantes */
+    .deco-circle {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(232,168,48,0.3);
+      animation: rotateDeco 20s linear infinite;
+    }
+    .deco-1 { width: 600px; height: 600px; top: -150px; right: -100px; }
+    .deco-2 { width: 300px; height: 300px; bottom: 100px; left: 5%; animation-duration: 15s; animation-direction: reverse; border-color: rgba(200,98,42,0.25); }
+
+    .hero-content { position: relative; z-index: 2; max-width: 820px; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.8rem;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--oro);
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.7s ease both;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: ''; width: 40px; height: 1px; background: var(--oro);
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 900; line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    .hero-title .line1 { display: block; color: var(--arena); }
+    .hero-title .line2 { display: block; color: var(--tierra); font-style: italic; }
+    .hero-title .line3 { display: block; color: var(--oro); -webkit-text-stroke: 1px var(--oro); color: transparent; }
+
+    .hero-sub {
+      font-size: 1.05rem; color: var(--texto-claro);
+      line-height: 1.7; max-width: 520px;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .btn-primary {
+      background: var(--tierra); color: var(--blanco);
+      padding: 1rem 2.2rem; border-radius: 4px;
+      font-size: 0.9rem; font-weight: 600; text-decoration: none;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      transition: all 0.25s;
+      box-shadow: 0 4px 24px rgba(200,98,42,0.4);
+    }
+    .btn-primary:hover { background: var(--oro); color: var(--noche); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(232,168,48,0.4); }
+
+    .btn-ghost {
+      border: 1px solid rgba(245,237,216,0.3); color: var(--arena);
+      padding: 1rem 2.2rem; border-radius: 4px;
+      font-size: 0.9rem; font-weight: 500; text-decoration: none;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      transition: all 0.25s; background: transparent;
+    }
+    .btn-ghost:hover { border-color: var(--oro); color: var(--oro); }
+
+    .hero-scroll {
+      position: absolute; bottom: 2rem; right: 5%;
+      display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+      z-index: 2; animation: fadeUp 0.7s 0.5s ease both;
+    }
+    .scroll-text {
+      font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--texto-claro); writing-mode: vertical-rl;
+    }
+    .scroll-line {
+      width: 1px; height: 60px;
+      background: linear-gradient(to bottom, var(--oro), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* Hero stats bar */
+    .hero-stats-bar {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(26,23,20,0.9); backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(232,168,48,0.2);
+      display: flex; z-index: 2;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+    .hstat {
+      flex: 1; padding: 1.2rem 2rem;
+      border-right: 1px solid rgba(232,168,48,0.1);
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .hstat:last-child { border-right: none; }
+    .hstat-icon { font-size: 1.5rem; }
+    .hstat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 700; color: var(--oro); line-height: 1;
+    }
+    .hstat-label { font-size: 0.75rem; color: var(--texto-claro); margin-top: 0.15rem; letter-spacing: 0.04em; }
+
+    /* ── DESTINOS ── */
+    #destinos {
+      padding: 7rem 5%;
+      background: var(--carbon);
+      position: relative;
+    }
+
+    .section-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 4rem;
+    }
+    .section-tag {
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--oro);
+      display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;
+    }
+    .section-tag::before { content: ''; width: 30px; height: 1px; background: var(--oro); }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      font-weight: 700; line-height: 1.1;
+      color: var(--arena);
+    }
+    .section-title em { font-style: italic; color: var(--tierra); }
+
+    .section-link {
+      color: var(--oro); text-decoration: none;
+      font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; display: flex; align-items: center; gap: 0.5rem;
+      transition: gap 0.2s; white-space: nowrap;
+    }
+    .section-link:hover { gap: 0.9rem; }
+
+    /* Grid de destinos tipo magazine */
+    .destinos-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      grid-template-rows: 300px 300px;
+      gap: 8px;
+    }
+
+    .destino-card {
+      position: relative; overflow: hidden;
+      border-radius: 4px; cursor: pointer;
+    }
+    .destino-card.featured { grid-row: 1 / 3; }
+
+    .destino-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.6s ease;
+    }
+    .destino-card:hover .destino-bg { transform: scale(1.06); }
+
+    /* Gradientes únicos por destino */
+    .d-oaxaca .destino-bg { background: linear-gradient(160deg, #2D5A27 0%, #6B3A1F 40%, #C8622A 70%, #0F0D0A 100%); }
+    .d-cdmx .destino-bg { background: linear-gradient(160deg, #1A2A4A 0%, #2D4A7A 40%, #C8622A 100%); }
+    .d-yucatan .destino-bg { background: linear-gradient(160deg, #0F3A4A 0%, #1A6A6A 40%, #E8A830 100%); }
+    .d-chiapas .destino-bg { background: linear-gradient(160deg, #1A3A1A 0%, #2D6A3A 50%, #E8A830 100%); }
+    .d-bajacal .destino-bg { background: linear-gradient(160deg, #1A3A5C 0%, #2A6A8A 50%, #C8622A 100%); }
+
+    /* Patrón de textura en las cards */
+    .destino-bg::after {
+      content: ''; position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M0 20 L20 0 L40 20 L20 40z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .destino-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(15,13,10,0.9) 0%, rgba(15,13,10,0.2) 50%, transparent 100%);
+    }
+
+    .destino-content {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 1.5rem; z-index: 1;
+    }
+
+    .destino-region {
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--oro);
+      margin-bottom: 0.4rem;
+    }
+    .destino-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700; color: var(--blanco);
+      margin-bottom: 0.3rem; line-height: 1.1;
+    }
+    .featured .destino-name { font-size: 2.2rem; }
+
+    .destino-desc {
+      font-size: 0.8rem; color: rgba(245,237,216,0.7);
+      line-height: 1.5; margin-bottom: 0.8rem;
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .destino-card:hover .destino-desc { max-height: 80px; }
+
+    .destino-meta {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .destino-precio {
+      font-size: 0.82rem; color: var(--arena);
+    }
+    .destino-precio strong { color: var(--oro); font-size: 1rem; }
+    .destino-badge {
+      background: var(--tierra); color: white;
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 0.25rem 0.6rem; border-radius: 2px;
+    }
+
+    /* ── EXPERIENCIAS ── */
+    #experiencias {
+      padding: 7rem 5%;
+      background: var(--noche);
+    }
+
+    .exp-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px; margin-top: 4rem;
+      border: 1.5px solid rgba(232,168,48,0.1);
+    }
+
+    .exp-card {
+      padding: 2.5rem 2rem;
+      background: var(--carbon);
+      border: 1.5px solid rgba(232,168,48,0.08);
+      transition: background 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .exp-card::before {
+      content: attr(data-num);
+      position: absolute; top: -0.5rem; right: 1.5rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem; font-weight: 900;
+      color: rgba(232,168,48,0.05);
+      line-height: 1;
+    }
+    .exp-card:hover { background: var(--humo); }
+    .exp-card:hover .exp-icon { transform: scale(1.1) rotate(-5deg); }
+
+    .exp-icon {
+      font-size: 2.5rem; margin-bottom: 1.2rem;
+      display: block; transition: transform 0.3s;
+    }
+    .exp-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; font-weight: 700;
+      color: var(--arena); margin-bottom: 0.7rem;
+    }
+    .exp-desc { font-size: 0.87rem; color: var(--texto-claro); line-height: 1.7; }
+
+    /* ── TOURS DESTACADOS ── */
+    #tours {
+      padding: 7rem 5%;
+      background: var(--carbon);
+    }
+
+    .tours-list { margin-top: 4rem; display: flex; flex-direction: column; gap: 0; }
+
+    .tour-item {
+      display: grid; grid-template-columns: 80px 1fr auto;
+      align-items: center; gap: 2rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid rgba(232,168,48,0.1);
+      transition: padding 0.3s;
+      position: relative;
+    }
+    .tour-item::before {
+      content: ''; position: absolute;
+      left: -5%; right: -5%; top: 0; bottom: 0;
+      background: var(--humo); opacity: 0;
+      transition: opacity 0.3s; z-index: 0;
+    }
+    .tour-item:hover::before { opacity: 1; }
+    .tour-item:hover { padding: 2rem 1.5rem; }
+    .tour-item > * { position: relative; z-index: 1; }
+
+    .tour-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem; font-weight: 900;
+      color: rgba(232,168,48,0.2); line-height: 1;
+      text-align: center;
+    }
+    .tour-info {}
+    .tour-region {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--tierra); margin-bottom: 0.3rem;
+    }
+    .tour-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 700; color: var(--arena);
+      margin-bottom: 0.4rem;
+    }
+    .tour-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .tour-tag {
+      font-size: 0.7rem; color: var(--texto-claro);
+      border: 1px solid rgba(245,237,216,0.15);
+      padding: 0.2rem 0.6rem; border-radius: 2px;
+    }
+    .tour-right { text-align: right; }
+    .tour-duracion { font-size: 0.8rem; color: var(--texto-claro); margin-bottom: 0.3rem; }
+    .tour-precio {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 700; color: var(--oro);
+    }
+    .tour-precio small { font-family: 'Outfit', sans-serif; font-size: 0.7rem; color: var(--texto-claro); }
+    .tour-btn {
+      display: inline-block; margin-top: 0.5rem;
+      background: transparent; border: 1px solid var(--tierra);
+      color: var(--tierra); padding: 0.4rem 1rem;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; text-decoration: none;
+      border-radius: 2px; transition: all 0.2s;
+    }
+    .tour-btn:hover { background: var(--tierra); color: white; }
+
+    /* ── POR QUÉ NOSOTROS ── */
+    #nosotros {
+      padding: 7rem 5%;
+      background: var(--noche);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6rem; align-items: center;
+    }
+
+    .nosotros-visual {
+      position: relative; height: 560px;
+    }
+    .nv-main {
+      position: absolute; top: 0; left: 0; right: 60px; bottom: 60px;
+      background: linear-gradient(145deg, #3D1A0A, #C8622A 60%, #E8A830);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem; overflow: hidden;
+    }
+    .nv-main::after {
+      content: '🦅';
+      position: absolute; font-size: 8rem; opacity: 0.15;
+      bottom: -1rem; right: -1rem;
+    }
+    .nv-accent {
+      position: absolute; bottom: 0; right: 0; width: 220px; height: 220px;
+      background: var(--humo);
+      border: 1px solid rgba(232,168,48,0.3);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 0.3rem; text-align: center; padding: 1.5rem;
+    }
+    .nv-accent-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 900; color: var(--oro); line-height: 1;
+    }
+    .nv-accent-text { font-size: 0.8rem; color: var(--texto-claro); line-height: 1.4; }
+
+    .nv-badge {
+      position: absolute; top: 20px; right: 80px;
+      background: var(--tierra); color: white;
+      padding: 0.6rem 1.2rem; border-radius: 2px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nosotros-content {}
+    .nosotros-content p {
+      color: var(--texto-claro); line-height: 1.8; font-size: 0.95rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .nosotros-features { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 1.2rem; }
+    .feature-item {
+      display: flex; gap: 1.2rem; align-items: flex-start;
+      padding: 1.2rem; border: 1px solid rgba(232,168,48,0.1);
+      border-radius: 4px; transition: border-color 0.2s, background 0.2s;
+    }
+    .feature-item:hover { border-color: rgba(232,168,48,0.3); background: var(--humo); }
+    .feature-icon { font-size: 1.6rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .feature-title { font-weight: 600; color: var(--arena); margin-bottom: 0.2rem; font-size: 0.95rem; }
+    .feature-desc { font-size: 0.83rem; color: var(--texto-claro); line-height: 1.6; }
+
+    /* ── TESTIMONIOS ── */
+    #testimonios {
+      padding: 7rem 5%;
+      background: var(--carbon);
+    }
+
+    .testi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem; margin-top: 4rem;
+    }
+
+    .testi-card {
+      padding: 2rem;
+      border: 1px solid rgba(232,168,48,0.12);
+      border-radius: 4px; background: var(--noche);
+      transition: border-color 0.3s, transform 0.3s;
+      position: relative;
+    }
+    .testi-card:hover { border-color: rgba(232,168,48,0.3); transform: translateY(-4px); }
+    .testi-card::before {
+      content: '"';
+      font-family: 'Playfair Display', serif;
+      font-size: 6rem; line-height: 1;
+      color: var(--tierra); opacity: 0.3;
+      position: absolute; top: -0.5rem; left: 1.2rem;
+    }
+
+    .testi-texto {
+      font-size: 0.9rem; color: var(--texto-claro);
+      line-height: 1.8; margin-bottom: 1.5rem;
+      font-style: italic; padding-top: 1rem;
+    }
+    .testi-autor {
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .testi-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--tierra), var(--oro));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem; color: white; flex-shrink: 0;
+    }
+    .testi-nombre { font-weight: 600; color: var(--arena); font-size: 0.88rem; }
+    .testi-destino { font-size: 0.75rem; color: var(--oro); }
+    .testi-estrellas { font-size: 0.7rem; color: var(--oro); letter-spacing: 2px; margin-top: 0.2rem; }
+
+    /* ── CONTACTO / RESERVA ── */
+    #contacto {
+      padding: 7rem 5%;
+      background: var(--noche);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6rem; align-items: start;
+    }
+
+    .contacto-left h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 700; line-height: 1.15;
+      color: var(--arena); margin-bottom: 1.2rem;
+    }
+    .contacto-left h2 em { font-style: italic; color: var(--tierra); }
+    .contacto-left p { color: var(--texto-claro); line-height: 1.8; margin-bottom: 2rem; }
+
+    .contact-items { display: flex; flex-direction: column; gap: 0; }
+    .contact-item {
+      display: flex; align-items: center; gap: 1.2rem;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid rgba(232,168,48,0.1);
+    }
+    .contact-item:last-child { border-bottom: none; }
+    .ci-ico {
+      width: 42px; height: 42px;
+      border: 1px solid rgba(232,168,48,0.3);
+      border-radius: 4px; display: flex;
+      align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .ci-label { font-size: 0.72rem; color: var(--texto-claro); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.15rem; }
+    .ci-value { font-weight: 500; color: var(--arena); font-size: 0.9rem; }
+
+    /* Formulario */
+    .reserva-form { display: flex; flex-direction: column; gap: 1rem; }
+
+    .form-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 700; color: var(--arena);
+      margin-bottom: 0.5rem;
+    }
+
+    .fg { display: flex; flex-direction: column; gap: 0.4rem; }
+    .fg label {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--texto-claro);
+    }
+    .fg input, .fg select, .fg textarea {
+      padding: 0.9rem 1rem;
+      background: var(--humo);
+      border: 1px solid rgba(232,168,48,0.15);
+      border-radius: 4px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem; color: var(--arena);
+      transition: border-color 0.2s;
+      outline: none; resize: none;
+    }
+    .fg input::placeholder, .fg textarea::placeholder { color: rgba(245,237,216,0.3); }
+    .fg input:focus, .fg select:focus, .fg textarea:focus {
+      border-color: var(--oro);
+      box-shadow: 0 0 0 3px rgba(232,168,48,0.08);
+    }
+    .fg select option { background: var(--carbon); color: var(--arena); }
+    .form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .btn-reservar {
+      background: var(--tierra); color: white;
+      border: none; padding: 1.1rem 2rem;
+      border-radius: 4px; font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      cursor: pointer; transition: all 0.25s;
+      box-shadow: 0 4px 20px rgba(200,98,42,0.35);
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+    }
+    .btn-reservar:hover { background: var(--oro); color: var(--noche); transform: translateY(-2px); }
+
+    .form-msg-dark { display: none; padding: 0.8rem 1rem; border-radius: 4px; font-size: 0.85rem; margin-top: 0.3rem; }
+    .form-msg-dark.success { background: rgba(74,140,111,0.15); color: #7EC8A0; border: 1px solid rgba(74,140,111,0.3); display: block; }
+    .form-msg-dark.error { background: rgba(200,98,42,0.15); color: #E8A090; border: 1px solid rgba(200,98,42,0.3); display: block; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #080705;
+      padding: 4rem 5% 2rem;
+      border-top: 1px solid rgba(232,168,48,0.1);
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem; margin-bottom: 3rem;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 900; color: var(--arena);
+      text-decoration: none; display: block; margin-bottom: 1rem;
+    }
+    .footer-logo span { color: var(--tierra); font-style: italic; }
+    .footer-tagline { font-size: 0.85rem; color: var(--texto-claro); line-height: 1.7; max-width: 260px; margin-bottom: 1.5rem; }
+    .footer-social { display: flex; gap: 0.7rem; }
+    .social-btn {
+      width: 36px; height: 36px; border: 1px solid rgba(232,168,48,0.2);
+      border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; text-decoration: none; color: var(--texto-claro);
+      transition: all 0.2s;
+    }
+    .social-btn:hover { border-color: var(--oro); color: var(--oro); }
+
+    .footer-col h4 {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--oro); margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .footer-col a {
+      color: var(--texto-claro); text-decoration: none;
+      font-size: 0.85rem; transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--arena); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(232,168,48,0.08);
+      padding-top: 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: rgba(245,237,216,0.4);
+    }
+    .footer-bottom a { color: var(--tierra); text-decoration: none; }
+
+    /* ── WA FLOAT ── */
+    .wa-float {
+      position: fixed; bottom: 28px; right: 28px; z-index: 999;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: #25D366; color: white;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 6px 24px rgba(37,211,102,0.4);
+      transition: transform 0.25s;
+      animation: pulse-wa 2.5s ease-in-out infinite;
+    }
+    .wa-float:hover { transform: scale(1.1); animation: none; }
+    .wa-tooltip {
+      position: absolute; right: 70px; top: 50%; transform: translateY(-50%);
+      background: var(--carbon); color: var(--arena);
+      padding: 0.45rem 0.9rem; border-radius: 4px;
+      font-size: 0.78rem; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      border: 1px solid rgba(232,168,48,0.2);
+    }
+    .wa-float:hover .wa-tooltip { opacity: 1; }
+
+    /* ── ANIMACIONES ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes rotateDeco {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 1; transform: scaleY(1); }
+      50%      { opacity: 0.4; transform: scaleY(0.6); }
+    }
+    @keyframes pulse-wa {
+      0%,100% { box-shadow: 0 6px 24px rgba(37,211,102,0.4); }
+      50%      { box-shadow: 0 6px 36px rgba(37,211,102,0.7); }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .destinos-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .destino-card.featured { grid-row: auto; grid-column: 1 / 3; height: 320px; }
+      .nosotros-visual { display: none; }
+      #nosotros { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .hero-stats-bar { display: none; }
+      .destinos-grid { grid-template-columns: 1fr; }
+      .destino-card.featured { grid-column: auto; height: 280px; }
+      .exp-grid { grid-template-columns: 1fr; }
+      .testi-grid { grid-template-columns: 1fr; }
+      #contacto { grid-template-columns: 1fr; gap: 3rem; }
+      .tour-item { grid-template-columns: 50px 1fr; }
+      .tour-right { display: none; }
+      .section-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .nav-links, .btn-nav { display: none; }
+      .hamburger { display: flex; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+      body { cursor: auto; }
+      .cursor, .cursor-ring { display: none; }
+    }
+    @media (max-width: 480px) {
+      .form-row2 { grid-template-columns: 1fr; }
+      .hstat { padding: 1rem; }
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none; position: fixed;
+      inset: 0; background: rgba(15,13,10,0.98);
+      z-index: 99; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem; color: var(--arena); text-decoration: none;
+      font-weight: 700; transition: color 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--oro); }
+    .mobile-close {
+      position: absolute; top: 1.5rem; right: 5%;
+      background: none; border: none; font-size: 2rem;
+      cursor: pointer; color: var(--arena);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#inicio" class="nav-logo">Ruta<span>México</span><div class="dot"> ●</div></a>
+    <ul class="nav-links">
+      <li><a href="#destinos">Destinos</a></li>
+      <li><a href="#tours">Tours</a></li>
+      <li><a href="#experiencias">Experiencias</a></li>
+      <li><a href="#nosotros">Nosotros</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+    <a href="#contacto" class="btn-nav">Reservar ahora</a>
+    <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- MENÚ MOBILE -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-close" onclick="toggleMenu()">✕</button>
+    <a href="#destinos" onclick="toggleMenu()">Destinos</a>
+    <a href="#tours" onclick="toggleMenu()">Tours</a>
+    <a href="#experiencias" onclick="toggleMenu()">Experiencias</a>
+    <a href="#nosotros" onclick="toggleMenu()">Nosotros</a>
+    <a href="#contacto" onclick="toggleMenu()">Contacto</a>
+  </div>
+
+  <!-- HERO -->
+  <section id="inicio">
+    <div class="hero-pattern"></div>
+    <div class="hero-visual">
+      <div class="hero-panel"><div class="hero-panel-inner p1"></div></div>
+      <div class="hero-panel"><div class="hero-panel-inner p2"></div></div>
+      <div class="hero-panel"><div class="hero-panel-inner p3"></div></div>
+    </div>
+    <div class="hero-bg"></div>
+    <div class="deco-circle deco-1"></div>
+    <div class="deco-circle deco-2"></div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">Paseos guiados por la República Mexicana</div>
+      <h1 class="hero-title">
+        <span class="line1">Descubre</span>
+        <span class="line2">la magia</span>
+        <span class="line3">de México</span>
+      </h1>
+      <p class="hero-sub">
+        Desde las selvas de Chiapas hasta los desiertos de Baja California. Guías expertos, grupos pequeños y experiencias que ningún tour genérico puede ofrecerte.
+      </p>
+      <div class="hero-btns">
+        <a href="#tours" class="btn-primary">🗺️ Explorar tours</a>
+        <a href="#destinos" class="btn-ghost">Ver destinos →</a>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span class="scroll-text">Scroll</span>
+    </div>
+
+    <div class="hero-stats-bar">
+      <div class="hstat">
+        <div class="hstat-icon">🏛️</div>
+        <div>
+          <div class="hstat-num">32</div>
+          <div class="hstat-label">Estados visitados</div>
+        </div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-icon">👥</div>
+        <div>
+          <div class="hstat-num">+4,200</div>
+          <div class="hstat-label">Viajeros felices</div>
+        </div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-icon">⭐</div>
+        <div>
+          <div class="hstat-num">4.9</div>
+          <div class="hstat-label">Calificación promedio</div>
+        </div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-icon">🎯</div>
+        <div>
+          <div class="hstat-num">+80</div>
+          <div class="hstat-label">Rutas disponibles</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESTINOS -->
+  <section id="destinos">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-tag">Destinos</div>
+        <h2 class="section-title">México en toda su <em>grandeza</em></h2>
+      </div>
+      <a href="#tours" class="section-link">Ver todos los tours →</a>
+    </div>
+    <div class="destinos-grid reveal">
+      <div class="destino-card featured d-oaxaca">
+        <div class="destino-bg"></div>
+        <div class="destino-overlay"></div>
+        <div class="destino-content">
+          <div class="destino-region">Sur de México</div>
+          <div class="destino-name">Oaxaca<br>Mágico</div>
+          <div class="destino-desc">Mercados de colores, mezcal artesanal, ruinas zapotecas y la gastronomía más premiada de México. Una experiencia que transforma.</div>
+          <div class="destino-meta">
+            <div class="destino-precio">Desde <strong>$3,200 MXN</strong></div>
+            <div class="destino-badge">⭐ Más popular</div>
+          </div>
+        </div>
+      </div>
+      <div class="destino-card d-cdmx">
+        <div class="destino-bg"></div>
+        <div class="destino-overlay"></div>
+        <div class="destino-content">
+          <div class="destino-region">Centro</div>
+          <div class="destino-name">Ciudad de México</div>
+          <div class="destino-desc">Murales de Rivera, canales de Xochimilco y Teotihuacán al amanecer.</div>
+          <div class="destino-meta">
+            <div class="destino-precio">Desde <strong>$1,800 MXN</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="destino-card d-yucatan">
+        <div class="destino-bg"></div>
+        <div class="destino-overlay"></div>
+        <div class="destino-content">
+          <div class="destino-region">Sureste</div>
+          <div class="destino-name">Yucatán & Cenotes</div>
+          <div class="destino-desc">Chichén Itzá, cenotes cristalinos y Mérida colonial.</div>
+          <div class="destino-meta">
+            <div class="destino-precio">Desde <strong>$2,600 MXN</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="destino-card d-chiapas">
+        <div class="destino-bg"></div>
+        <div class="destino-overlay"></div>
+        <div class="destino-content">
+          <div class="destino-region">Sureste</div>
+          <div class="destino-name">Chiapas Salvaje</div>
+          <div class="destino-desc">Cañón del Sumidero, Palenque y los Altos.</div>
+          <div class="destino-meta">
+            <div class="destino-precio">Desde <strong>$2,900 MXN</strong></div>
+            <div class="destino-badge">🌿 Ecoturismo</div>
+          </div>
+        </div>
+      </div>
+      <div class="destino-card d-bajacal">
+        <div class="destino-bg"></div>
+        <div class="destino-overlay"></div>
+        <div class="destino-content">
+          <div class="destino-region">Noroeste</div>
+          <div class="destino-name">Baja California</div>
+          <div class="destino-desc">Ballenas grises, vinos de Valle de Guadalupe y playas vírgenes.</div>
+          <div class="destino-meta">
+            <div class="destino-precio">Desde <strong>$3,500 MXN</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCIAS -->
+  <section id="experiencias">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-tag">Lo que ofrecemos</div>
+        <h2 class="section-title">Más que un tour,<br>una <em>experiencia</em></h2>
+      </div>
+    </div>
+    <div class="exp-grid reveal">
+      <div class="exp-card" data-num="01">
+        <span class="exp-icon">🎭</span>
+        <h3 class="exp-title">Cultura y Tradición</h3>
+        <p class="exp-desc">Convive con comunidades indígenas, aprende artesanías ancestrales y vive fiestas patronales únicas en el mundo.</p>
+      </div>
+      <div class="exp-card" data-num="02">
+        <span class="exp-icon">🍜</span>
+        <h3 class="exp-title">Turismo Gastronómico</h3>
+        <p class="exp-desc">Mercados locales, clases de cocina con chefs regionales y maridajes con mezcal, pulque y vinos mexicanos.</p>
+      </div>
+      <div class="exp-card" data-num="03">
+        <span class="exp-icon">🏺</span>
+        <h3 class="exp-title">Arqueología Viva</h3>
+        <p class="exp-desc">Visitas guiadas por arqueólogos a Teotihuacán, Palenque, Monte Albán, Chichén Itzá y más de 30 zonas arqueológicas.</p>
+      </div>
+      <div class="exp-card" data-num="04">
+        <span class="exp-icon">🌊</span>
+        <h3 class="exp-title">Naturaleza Extrema</h3>
+        <p class="exp-desc">Rafting en el Usumacinta, avistamiento de ballenas en Baja, snorkel en Banco Chinchorro y senderismo en el Nevado de Toluca.</p>
+      </div>
+      <div class="exp-card" data-num="05">
+        <span class="exp-icon">🌆</span>
+        <h3 class="exp-title">Pueblos Mágicos</h3>
+        <p class="exp-desc">Recorridos por los 132 Pueblos Mágicos de México. Cada uno con su historia, arquitectura y sabor único.</p>
+      </div>
+      <div class="exp-card" data-num="06">
+        <span class="exp-icon">📸</span>
+        <h3 class="exp-title">Tours Fotográficos</h3>
+        <p class="exp-desc">Rutas diseñadas para fotógrafos: amaneceres en ruinas, mercados de color y paisajes que no encontrarás en ninguna guía.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOURS DESTACADOS -->
+  <section id="tours">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-tag">Tours destacados</div>
+        <h2 class="section-title">Elige tu <em>aventura</em></h2>
+      </div>
+      <a href="#contacto" class="section-link">Consultar disponibilidad →</a>
+    </div>
+    <div class="tours-list reveal">
+      <div class="tour-item">
+        <div class="tour-num">01</div>
+        <div class="tour-info">
+          <div class="tour-region">Sur · Oaxaca</div>
+          <div class="tour-name">Corazón Zapoteca</div>
+          <div class="tour-tags">
+            <span class="tour-tag">Monte Albán</span>
+            <span class="tour-tag">Mezcal artesanal</span>
+            <span class="tour-tag">Mercado de Tlacolula</span>
+            <span class="tour-tag">Hierve el Agua</span>
+          </div>
+        </div>
+        <div class="tour-right">
+          <div class="tour-duracion">⏱ 4 días / 3 noches</div>
+          <div class="tour-precio">$6,800 <small>MXN / persona</small></div>
+          <a href="#contacto" class="tour-btn">Reservar</a>
+        </div>
+      </div>
+      <div class="tour-item">
+        <div class="tour-num">02</div>
+        <div class="tour-info">
+          <div class="tour-region">Sureste · Yucatán / Quintana Roo</div>
+          <div class="tour-name">Ruta Maya Completa</div>
+          <div class="tour-tags">
+            <span class="tour-tag">Chichén Itzá</span>
+            <span class="tour-tag">Cenotes secretos</span>
+            <span class="tour-tag">Uxmal</span>
+            <span class="tour-tag">Cobá</span>
+          </div>
+        </div>
+        <div class="tour-right">
+          <div class="tour-duracion">⏱ 6 días / 5 noches</div>
+          <div class="tour-precio">$11,500 <small>MXN / persona</small></div>
+          <a href="#contacto" class="tour-btn">Reservar</a>
+        </div>
+      </div>
+      <div class="tour-item">
+        <div class="tour-num">03</div>
+        <div class="tour-info">
+          <div class="tour-region">Sureste · Chiapas</div>
+          <div class="tour-name">Chiapas Profundo</div>
+          <div class="tour-tags">
+            <span class="tour-tag">Cañón del Sumidero</span>
+            <span class="tour-tag">Palenque</span>
+            <span class="tour-tag">San Cristóbal</span>
+            <span class="tour-tag">Lagos de Montebello</span>
+          </div>
+        </div>
+        <div class="tour-right">
+          <div class="tour-duracion">⏱ 5 días / 4 noches</div>
+          <div class="tour-precio">$9,200 <small>MXN / persona</small></div>
+          <a href="#contacto" class="tour-btn">Reservar</a>
+        </div>
+      </div>
+      <div class="tour-item">
+        <div class="tour-num">04</div>
+        <div class="tour-info">
+          <div class="tour-region">Centro · CDMX / Hidalgo / Puebla</div>
+          <div class="tour-name">Gran Ruta del Centro</div>
+          <div class="tour-tags">
+            <span class="tour-tag">Teotihuacán</span>
+            <span class="tour-tag">Taxco</span>
+            <span class="tour-tag">Puebla colonial</span>
+            <span class="tour-tag">Xochimilco</span>
+          </div>
+        </div>
+        <div class="tour-right">
+          <div class="tour-duracion">⏱ 5 días / 4 noches</div>
+          <div class="tour-precio">$7,400 <small>MXN / persona</small></div>
+          <a href="#contacto" class="tour-btn">Reservar</a>
+        </div>
+      </div>
+      <div class="tour-item">
+        <div class="tour-num">05</div>
+        <div class="tour-info">
+          <div class="tour-region">Noroeste · Baja California</div>
+          <div class="tour-name">Baja Wine & Ballenas</div>
+          <div class="tour-tags">
+            <span class="tour-tag">Valle de Guadalupe</span>
+            <span class="tour-tag">Ballenas grises</span>
+            <span class="tour-tag">Cabo Pulmo</span>
+            <span class="tour-tag">Ensenada</span>
+          </div>
+        </div>
+        <div class="tour-right">
+          <div class="tour-duracion">⏱ 7 días / 6 noches</div>
+          <div class="tour-precio">$13,800 <small>MXN / persona</small></div>
+          <a href="#contacto" class="tour-btn">Reservar</a>
+        </div>
+      </div>
+      <div class="tour-item">
+        <div class="tour-num">06</div>
+        <div class="tour-info">
+          <div class="tour-region">Norte · Chihuahua / Sonora</div>
+          <div class="tour-name">Barrancas del Cobre</div>
+          <div class="tour-tags">
+            <span class="tour-tag">Tren Chepe</span>
+            <span class="tour-tag">Pueblo Rarámuri</span>
+            <span class="tour-tag">Divisadero</span>
+            <span class="tour-tag">Cascada Basaseachic</span>
+          </div>
+        </div>
+        <div class="tour-right">
+          <div class="tour-duracion">⏱ 6 días / 5 noches</div>
+          <div class="tour-precio">$12,400 <small>MXN / persona</small></div>
+          <a href="#contacto" class="tour-btn">Reservar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOSOTROS -->
+  <section id="nosotros">
+    <div class="nosotros-visual reveal">
+      <div class="nv-main">🗺️</div>
+      <div class="nv-accent">
+        <div class="nv-accent-num">12</div>
+        <div class="nv-accent-text">años explorando<br>la República</div>
+      </div>
+      <div class="nv-badge">100% Mexicano</div>
+    </div>
+    <div class="nosotros-content reveal">
+      <div class="section-tag">¿Por qué nosotros?</div>
+      <h2 class="section-title">Guías locales,<br><em>pasión auténtica</em></h2>
+      <p>Somos una agencia 100% mexicana fundada por viajeros apasionados por su país. Cada ruta la diseñamos nosotros mismos, cada guía es originario de la región que recorre.</p>
+      <p>No somos intermediarios. Somos los que ya estuvieron ahí, los que conocen al artesano de nombre, los que saben cuál es la mejor mesa del mercado.</p>
+      <div class="nosotros-features">
+        <div class="feature-item">
+          <div class="feature-icon">🧭</div>
+          <div>
+            <div class="feature-title">Guías certificados y nativos</div>
+            <div class="feature-desc">Cada guía nació o vivió años en la región que conduce. No hay GPS que sustituya ese conocimiento.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">👥</div>
+          <div>
+            <div class="feature-title">Grupos máximo de 12 personas</div>
+            <div class="feature-desc">Grupos pequeños para experiencias íntimas. Ni buses de 50 ni prisas. Tu ritmo, tu viaje.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🤝</div>
+          <div>
+            <div class="feature-title">Turismo responsable</div>
+            <div class="feature-desc">Trabajamos con comunidades locales, hospedajes familiares y restaurantes de barrio. Tu dinero se queda en México.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIOS -->
+  <section id="testimonios">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-tag">Testimonios</div>
+        <h2 class="section-title">Lo que dicen nuestros <em>viajeros</em></h2>
+      </div>
+    </div>
+    <div class="testi-grid reveal">
+      <div class="testi-card">
+        <p class="testi-texto">El tour a Oaxaca fue simplemente transformador. Nuestro guía Roberto nos llevó a lugares que jamás habríamos encontrado solos. Comimos con una familia zapoteca, vimos cómo hacen el barro negro... Volveré.</p>
+        <div class="testi-autor">
+          <div class="testi-avatar">MR</div>
+          <div>
+            <div class="testi-nombre">Mariana R.</div>
+            <div class="testi-destino">Corazón Zapoteca · Oaxaca</div>
+            <div class="testi-estrellas">★★★★★</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-texto">Hice la Ruta Maya en junio y fue espectacular. El guía explicó cada detalle arqueológico con una pasión increíble. Los cenotes secretos que visitamos no los encuentras en TripAdvisor. Vale cada peso.</p>
+        <div class="testi-autor">
+          <div class="testi-avatar">CP</div>
+          <div>
+            <div class="testi-nombre">Carlos P.</div>
+            <div class="testi-destino">Ruta Maya · Yucatán</div>
+            <div class="testi-estrellas">★★★★★</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-texto">Viajé con mis papás de 70 años al tour del Centro. El ritmo fue perfecto, nunca nos apuraron. Ver Teotihuacán al amanecer con solo 12 personas en el grupo... eso no tiene precio. Gracias RutaMéxico.</p>
+        <div class="testi-autor">
+          <div class="testi-avatar">LA</div>
+          <div>
+            <div class="testi-nombre">Laura A.</div>
+            <div class="testi-destino">Gran Ruta del Centro</div>
+            <div class="testi-estrellas">★★★★★</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <div class="contacto-left reveal">
+      <div class="section-tag">Contacto</div>
+      <h2>¿Listo para tu próxima <em>aventura</em>?</h2>
+      <p>Cuéntanos a dónde quieres ir y diseñamos el tour perfecto para ti. Respondemos en menos de 24 horas.</p>
+      <div class="contact-items">
+        <div class="contact-item">
+          <div class="ci-ico">📱</div>
+          <div>
+            <div class="ci-label">WhatsApp</div>
+            <div class="ci-value">+52 55 1234 5678</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-ico">✉️</div>
+          <div>
+            <div class="ci-label">Correo</div>
+            <div class="ci-value">hola@rutamexico.mx</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-ico">📍</div>
+          <div>
+            <div class="ci-label">Oficina</div>
+            <div class="ci-value">Colonia Roma, CDMX</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-ico">🕐</div>
+          <div>
+            <div class="ci-label">Atención</div>
+            <div class="ci-value">Lun–Sáb: 9am – 7pm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.15s">
+      <p class="form-title">Solicitar información</p>
+      <form class="reserva-form" id="reservaForm"
+            action="https://formspree.io/f/TU_ID_AQUI"
+            method="POST">
+        <div class="form-row2">
+          <div class="fg">
+            <label>Nombre</label>
+            <input type="text" name="nombre" placeholder="Tu nombre" required>
+          </div>
+          <div class="fg">
+            <label>Apellido</label>
+            <input type="text" name="apellido" placeholder="Tu apellido">
+          </div>
+        </div>
+        <div class="fg">
+          <label>Correo electrónico</label>
+          <input type="email" name="email" placeholder="tu@correo.com" required>
+        </div>
+        <div class="fg">
+          <label>Teléfono</label>
+          <input type="tel" name="telefono" placeholder="+52 55 0000 0000">
+        </div>
+        <div class="fg">
+          <label>Destino de interés</label>
+          <select name="destino">
+            <option value="">¿A dónde quieres ir?</option>
+            <option>Oaxaca — Corazón Zapoteca</option>
+            <option>Yucatán — Ruta Maya Completa</option>
+            <option>Chiapas — Chiapas Profundo</option>
+            <option>Centro — Gran Ruta del Centro</option>
+            <option>Baja California — Baja Wine & Ballenas</option>
+            <option>Chihuahua — Barrancas del Cobre</option>
+            <option>Tour personalizado</option>
+          </select>
+        </div>
+        <div class="form-row2">
+          <div class="fg">
+            <label>Número de personas</label>
+            <select name="personas">
+              <option>1 persona</option>
+              <option>2 personas</option>
+              <option>3-4 personas</option>
+              <option>5-8 personas</option>
+              <option>9-12 personas</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Fecha tentativa</label>
+            <input type="month" name="fecha">
+          </div>
+        </div>
+        <div class="fg">
+          <label>Mensaje</label>
+          <textarea name="mensaje" rows="3" placeholder="Cuéntanos qué tipo de experiencia buscas..."></textarea>
+        </div>
+        <div id="reservaMsg" class="form-msg-dark"></div>
+        <button type="submit" class="btn-reservar">
+          🗺️ Enviar solicitud
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div>
+        <a href="#inicio" class="footer-logo">Ruta<span>México</span></a>
+        <p class="footer-tagline">Paseos guiados por toda la República Mexicana. Grupos pequeños, guías locales, experiencias auténticas.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn">📘</a>
+          <a href="#" class="social-btn">📷</a>
+          <a href="#" class="social-btn">🎵</a>
+          <a href="#" class="social-btn">▶️</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Destinos</h4>
+        <ul>
+          <li><a href="#">Oaxaca</a></li>
+          <li><a href="#">Yucatán</a></li>
+          <li><a href="#">Chiapas</a></li>
+          <li><a href="#">Baja California</a></li>
+          <li><a href="#">Barrancas del Cobre</a></li>
+          <li><a href="#">Pueblos Mágicos</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Compañía</h4>
+        <ul>
+          <li><a href="#">Nosotros</a></li>
+          <li><a href="#">Nuestros guías</a></li>
+          <li><a href="#">Turismo responsable</a></li>
+          <li><a href="#">Blog de viajes</a></li>
+          <li><a href="#">Prensa</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Viajero</h4>
+        <ul>
+          <li><a href="#">Cómo reservar</a></li>
+          <li><a href="#">Política de cancelación</a></li>
+          <li><a href="#">Preguntas frecuentes</a></li>
+          <li><a href="#">Seguro de viaje</a></li>
+          <li><a href="#">Contacto</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 RutaMéxico · Todos los derechos reservados</span>
+      <span>Desarrollado por <a href="#">Juan Pariona</a></span>
+    </div>
+  </footer>
+
+  <!-- WA FLOAT -->
+  <a href="https://wa.me/521234567890" target="_blank" class="wa-float" aria-label="WhatsApp">
+    <span class="wa-tooltip">¡Escríbenos!</span>
+    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+  </a>
+
+  <script>
+    // Cursor personalizado
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+    function animRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+    document.querySelectorAll('a, button, .tour-item, .destino-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '20px'; cursor.style.height = '20px';
+        ring.style.width = '56px'; ring.style.height = '56px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '12px'; cursor.style.height = '12px';
+        ring.style.width = '36px'; ring.style.height = '36px';
+      });
+    });
+
+    // Nav scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Mobile menu
+    function toggleMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Form submit — Formspree
+    document.getElementById('reservaForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const msg = document.getElementById('reservaMsg');
+      const btn = this.querySelector('.btn-reservar');
+      btn.textContent = 'Enviando...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(this.action, {
+          method: 'POST',
+          body: new FormData(this),
+          headers: { 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          msg.className = 'form-msg-dark success';
+          msg.textContent = '✅ ¡Solicitud enviada! Te contactamos en menos de 24 horas.';
+          this.reset();
+        } else {
+          msg.className = 'form-msg-dark error';
+          msg.textContent = '❌ Hubo un error. Intenta de nuevo.';
+        }
+      } catch {
+        msg.className = 'form-msg-dark error';
+        msg.textContent = '❌ Sin conexión. Intenta más tarde.';
+      }
+
+      btn.innerHTML = '🗺️ Enviar solicitud';
+      btn.disabled = false;
+      setTimeout(() => { msg.className = 'form-msg-dark'; msg.textContent = ''; }, 6000);
+    });
+  </script>
+</body>
+</html>
